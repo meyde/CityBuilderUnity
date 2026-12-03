@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -14,15 +15,22 @@ public class GridManager : MonoBehaviour
     [Header("Affichage dans la vue Scene")]
     [SerializeField] private Color _gizmoColor = new Color(1f, 1f, 1f, 0.25f);
 
-    private GameObject[,] _cells;
+    private Building[,] _cells;
+    
+    private List<Building> _buildings = new List<Building>();
     
     private void Awake()
     {
-        _cells = new GameObject[_width, _height];
+        _cells = new Building[_width, _height];
     }
     public float GetCelleSize()
     {
         return _cellSize;
+    }
+    
+    public List<Building> GetBuildings()
+    {
+        return _buildings;
     }
 
     public Vector2Int WorldToCell(Vector3 worldPosition)
@@ -59,10 +67,28 @@ public class GridManager : MonoBehaviour
     {
         return IsInside(cell) && _cells[cell.x, cell.y] == null;
     }
-    public void SetObject(Vector2Int cell, GameObject placedObject)
+    
+    public Building GetBuilding(Vector2Int cell)
     {
-        _cells[cell.x, cell.y] = placedObject;
+        if (!IsInside(cell))
+            return null;
+        
+        return _cells[cell.x, cell.y];
     }
+    public void SetBuilding(Vector2Int cell, Building building)
+    {
+        _cells[cell.x, cell.y] = building;
+        _buildings.Add(building);
+    }
+    public void RemoveBuilding(Vector2Int cell)
+    {
+        Building building = GetBuilding(cell);
+        if (building == null)
+            return;
+        _cells[cell.x, cell.y] = null;
+        _buildings.Remove(building);
+    }
+
 
     private void OnDrawGizmos()
     {
