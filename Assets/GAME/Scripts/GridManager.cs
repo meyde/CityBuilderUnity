@@ -88,6 +88,25 @@ public class GridManager : MonoBehaviour
         _cells[cell.x, cell.y] = null;
         _buildings.Remove(building);
     }
+    public Building GetNeighbor(Vector2Int cell, Direction direction)
+    {
+        return GetBuilding(cell + DirectionUtils.ToOffset(direction));
+    }
+    
+    public void RefreshAround(Vector2Int cell)
+    {
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                Building building = GetBuilding(cell + new Vector2Int(x, y));
+                if (building != null)
+                {
+                    building.OnNeighborChanged();
+                }
+            }
+        }
+    }
 
 
     private void OnDrawGizmos()

@@ -27,4 +27,7 @@ public class Building : MonoBehaviour
     {
         return _grid;
     }
+    public virtual void OnNeighborChanged()
+    {
+    }
 }

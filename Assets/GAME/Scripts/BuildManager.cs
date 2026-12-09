@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 
-// Construire et détruire à la souris. Clic gauche : poser ou détruire. R : tourner. B : bulldozer.
+// Construire et détruire à la souris.
+// Clic gauche : poser (on peut glisser pour en poser plusieurs). R : tourner. Clic droit : annuler.
 public class BuildManager : MonoBehaviour
 {
     [Header("Références")]
@@ -18,20 +20,38 @@ public class BuildManager : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float _refundRatio = 0.5f;
     
-    [Header("Ce qu'on construit")]
-    [Tooltip("En attendant la barre de construction du module 6 : la fiche du seul bâtiment qu'on pose")]
-    [SerializeField] private BuildingData _data;
-    
+    private BuildingData _selectedData;
     private bool _isBulldozing;
     private int _rotationSteps;
     
+    private Vector2Int _lastActionCell;
     private readonly Vector2Int _noCell = new Vector2Int(-1, -1);
     
     
-    
-    private void Start()
+    private void Awake()
     {
-        _preview.SetData(_data);
+        _lastActionCell = _noCell;
+    }
+    
+    public void SelectBuilding(BuildingData data)
+    {
+        _selectedData = data;
+        _isBulldozing = false;
+        _preview.SetData(data);
+    }
+    // Appelée par le bouton bulldozer
+    public void SelectBulldozer()
+    {
+        _selectedData = null;
+        _isBulldozing = true;
+        _preview.SetData(null);
+    }
+    public void CancelSelection()
+    {
+        _selectedData = null;
+        _isBulldozing = false;
+        _preview.SetData(null);
+        _preview.SetVisible(false);
     }
     
     private void Update()
@@ -42,18 +62,27 @@ public class BuildManager : MonoBehaviour
         if (mouse == null || keyboard == null)
             return;
         
-        if (keyboard.bKey.wasPressedThisFrame)
+        if (_selectedData == null && !_isBulldozing)
         {
-            _isBulldozing = !_isBulldozing;
-            if (_isBulldozing)
-                _preview.SetData(null);
-            else
-                _preview.SetData(_data);
+            return;
+        }
+        if (mouse.rightButton.wasPressedThisFrame)
+        {
+            CancelSelection();
+            return;
         }
         
         if (keyboard.rKey.wasPressedThisFrame)
             _rotationSteps = (_rotationSteps + 1) % 4;
-            
+        if (!mouse.leftButton.isPressed)
+            _lastActionCell = _noCell;
+        
+        if (IsPointerOverUI())
+        {
+            _preview.SetVisible(false);
+            return;
+        }
+        
         Vector2Int cell = GetMouseCell();
         if (!_grid.IsInside(cell))
         {
@@ -61,23 +90,31 @@ public class BuildManager : MonoBehaviour
             return;
         }
         UpdatePreview(cell);
-        
-        if (mouse.leftButton.wasPressedThisFrame)
+
+        if (mouse.leftButton.isPressed && cell != _lastActionCell)
+        {
+            _lastActionCell = cell;
             if (_isBulldozing)
                 Demolish(cell);
             else
                 Place(cell);
+        }
     }
     private void Place(Vector2Int cell)
     {
         if (!_grid.IsFree(cell))
             return;
         
-        if (!_gameManager.TrySpend(_data.GetCost()))
+        if (!_gameManager.TrySpend(_selectedData.GetCost()))
+        {
+            AudioManager.GetInstance().PlayError();
             return;
-        Building building = Instantiate(_data.GetPrefab(), _grid.CellToWorld(cell), GetRotation(), _buildingsParent);
-        building.Init(_data, _grid, cell);
+        }
+        Building building = Instantiate(_selectedData.GetPrefab(), _grid.CellToWorld(cell), GetRotation(), _buildingsParent);
+        building.Init(_selectedData, _grid, cell);
         _grid.SetBuilding(cell, building);
+        _grid.RefreshAround(cell);
+        AudioManager.GetInstance().PlayBuild();
     }
     
     private void UpdatePreview(Vector2Int cell)
@@ -86,7 +123,7 @@ public class BuildManager : MonoBehaviour
         if (_isBulldozing)
             canAct = _grid.GetBuilding(cell) != null;
         else
-            canAct = _grid.IsFree(cell) && _gameManager.GetMoney() >= _data.GetCost();
+            canAct = _grid.IsFree(cell) && _gameManager.GetMoney() >= _selectedData.GetCost();
         _preview.SetVisible(true);
         _preview.SetPosition(_grid.CellToWorld(cell), GetRotation());
         _preview.SetValid(canAct);
@@ -102,7 +139,9 @@ public class BuildManager : MonoBehaviour
         int refund = Mathf.RoundToInt(building.GetData().GetCost() * _refundRatio);
         _grid.RemoveBuilding(cell);
         Destroy(building.gameObject);
+        _grid.RefreshAround(cell);
         _gameManager.AddMoney(refund);
+        AudioManager.GetInstance().PlayDemolish();
     }
     // On lance un rayon depuis la caméra, à travers la souris, jusqu'au sol (un plan horizontal à la hauteur de la grille)
     private Vector2Int GetMouseCell()
@@ -113,6 +152,11 @@ public class BuildManager : MonoBehaviour
             return _grid.WorldToCell(ray.GetPoint(distance));
         
         return _noCell;
+    }
+    
+    private bool IsPointerOverUI()
+    {
+        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
     }
     
     private Quaternion GetRotation()
