@@ -12,6 +12,14 @@ public class BuildingData : ScriptableObject
     [SerializeField] private Building _prefab;
     [Header("Argent")]
     [SerializeField] private int _cost = 100;
+    [Tooltip("Ce que le bâtiment coûte chaque mois")]
+    [SerializeField] private int _upkeep = 2;
+    [Tooltip("Maison : impôt par habitant. Commerce et usine : revenu par mois")]
+    [SerializeField] private int _income = 0;
+    [Header("Ville")]
+    [Tooltip("Habitants d'une maison au niveau 1")]
+    [SerializeField] private int _residents = 0;
+    [SerializeField] private int _jobs = 0;
     public string GetDisplayName()
     {
         return _displayName;
@@ -27,5 +35,21 @@ public class BuildingData : ScriptableObject
     public int GetCost()
     {
         return _cost;
+    }
+    public int GetUpkeep()
+    {
+        return _upkeep;
+    }
+    public int GetIncome()
+    {
+        return _income;
+    }
+    public int GetResidents()
+    {
+        return _residents;
+    }
+    public int GetJobs()
+    {
+        return _jobs;
     }
 }

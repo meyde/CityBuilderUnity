@@ -114,6 +114,7 @@ public class BuildManager : MonoBehaviour
         building.Init(_selectedData, _grid, cell);
         _grid.SetBuilding(cell, building);
         _grid.RefreshAround(cell);
+        _gameManager.RefreshStats();
         AudioManager.GetInstance().PlayBuild();
     }
     
@@ -141,6 +142,7 @@ public class BuildManager : MonoBehaviour
         Destroy(building.gameObject);
         _grid.RefreshAround(cell);
         _gameManager.AddMoney(refund);
+        _gameManager.RefreshStats();
         AudioManager.GetInstance().PlayDemolish();
     }
     // On lance un rayon depuis la caméra, à travers la souris, jusqu'au sol (un plan horizontal à la hauteur de la grille)

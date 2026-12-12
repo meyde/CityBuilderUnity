@@ -14,5 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingData
   _displayName: Maison
   _icon: {fileID: 0}
-  _prefab: {fileID: 4161127141665843811, guid: b29952edf3516014fb5f4c3adf1fccfc, type: 3}
+  _prefab: {fileID: 8176775603292731127, guid: b29952edf3516014fb5f4c3adf1fccfc, type: 3}
   _cost: 100
+  _upkeep: 1
+  _income: 3
+  _residents: 4
+  _jobs: 0

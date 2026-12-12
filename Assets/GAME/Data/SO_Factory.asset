@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 182764c70bd60c24c9b43e366bccc3a1, type: 3}
+  m_Name: SO_Factory
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingData
+  _displayName: Usine
+  _icon: {fileID: 0}
+  _prefab: {fileID: 1295609157054252983, guid: 67f0d59957eba6f4a8fb27b8424fc66f, type: 3}
+  _cost: 600
+  _upkeep: 10
+  _income: 200
+  _residents: 0
+  _jobs: 25
